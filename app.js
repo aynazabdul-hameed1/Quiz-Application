@@ -1,3 +1,19 @@
+// Firebase config
+var firebaseConfig = {
+  apiKey: "AIzaSyDlZpgrjIS8Xs0ftQiysEXZ7BsA8-9rVmw",
+  authDomain: "quiz-application-6bec8.firebaseapp.com",
+  databaseURL: "https://quiz-application-6bec8-default-rtdb.firebaseio.com",
+  projectId: "quiz-application-6bec8",
+  storageBucket: "quiz-application-6bec8.firebasestorage.app",
+  messagingSenderId: "797701994191",
+  appId: "1:797701994191:web:0c5d7e4da8e9c2861ee9ba"
+};
+
+// Initialize Firebase
+var app = firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+// Quiz Questions
 var questions = [
   {
     question: "1. Which HTML tag is used to create a hyperlink?",
@@ -7,128 +23,185 @@ var questions = [
     corrAnswer: "<a>",
   },
   {
-    question: "2. What does the <title> tag define in HTML?",
-    option1: "The heading of a page",
-    option2: "The page title shown in the browser tab",
-    option3: "The footer of a document",
-    corrAnswer: "The page title shown in the browser tab",
+    question: "CSS Stands for",
+    option1: "Cascoding Style Sheets",
+    option2: "Cascading Style Sheets",
+    option3: "Cascating Style Sheets",
+    corrAnswer: "Cascading Style Sheets",
   },
   {
-    question: "3. Which attribute is used to display an image in HTML?",
-    option1: "href",
-    option2: "src",
-    option3: "link",
-    corrAnswer: "src",
+    question: "Which tag is used for most large heading",
+    option1: "<h6>",
+    option2: "<h2>",
+    option3: "<h1>",
+    corrAnswer: "<h1>",
   },
   {
-    question: "4. Which property is used to change text color in CSS? ",
-    option1: "font-color",
-    option2: "text-color  ",
-    option3: "color",
-    corrAnswer: "color",
+    question: "Which tag is used to make element unique ",
+    option1: "id",
+    option2: "class  ",
+    option3: "label",
+    corrAnswer: "id",
   },
   {
-    question: "5. Any element assigned with id, can be get in css ",
+    question: "Any element assigned with id, can be get in css ",
     option1: "by # tag",
     option2: "by @ tag",
     option3: "by & tag",
     corrAnswer: "by # tag",
   },
   {
-    question: "6. CSS can be used with ______ methods ",
+    question: "CSS can be used with ______ methods ",
     option1: "8",
     option2: "3",
     option3: "4",
     corrAnswer: "3",
   },
   {
-    question: "7. In JS variable types are ____________ ",
+    question: "In JS variable types are ____________ ",
     option1: "6",
     option2: "3",
     option3: "8",
     corrAnswer: "8",
   },
   {
-    question: "8. In array we can use key name and value ",
+    question: "In array we can use key name and value ",
     option1: "True",
     option2: "False",
     option3: "None of above",
     corrAnswer: "False",
   },
   {
-    question: "9. toFixed() is used to define length of decimal ",
+    question: "toFixed() is used to define length of decimal ",
     option1: "True",
     option2: "False",
     option3: "None of above",
     corrAnswer: "True",
   },
   {
-    question: "10. push() method is used to add element in the start of array ",
+    question: "push() method is used to add element in the start of array ",
     option1: "True",
     option2: "False",
     option3: "None of above",
     corrAnswer: "False",
   },
 ];
-
 var quesElement = document.getElementById("ques");
 var opt1 = document.getElementById("option1");
 var opt2 = document.getElementById("option2");
 var opt3 = document.getElementById("option3");
-var index = 0;
 var nextBtn = document.getElementById("btn");
-var score = 0;
-var min = 1;
-var sec = 59;
 
+var index = 0;
+var score = 0;
+
+// Load question on page start
+function loadQuestion() {
+  var q = questions[index];
+  quesElement.innerText = q.question;
+  opt1.innerText = q.option1;
+  opt2.innerText = q.option2;
+  opt3.innerText = q.option3;
+}
+
+// When user selects an option
+function tigger() {
+  nextBtn.disabled = false;
+}
+
+// Go to next question
 function next() {
   var allInputs = document.getElementsByTagName("input");
 
   for (var i = 0; i < allInputs.length; i++) {
     if (allInputs[i].checked) {
-      allInputs[i].checked = false;
       var userSelectedValue = allInputs[i].value;
+      var selectedOption = questions[index]["option" + userSelectedValue];
+      var correctOption = questions[index]["corrAnswer"];
 
-      var selectedOption = questions[index - 1]["option" + userSelectedValue];
-      var correctOption = questions[index - 1]["corrAnswer"];
-     
       if (selectedOption === correctOption) {
         score++;
       }
+      allInputs[i].checked = false;
     }
   }
 
   nextBtn.disabled = true;
+  index++;
 
-  if (index > questions.length - 1) {
-    Swal.fire({
-      title: "Good job!",
-      text: (score / questions.length) * 100,
-      icon: "success",
-    });
-    if ((score / questions.length) * 100 <=50) {
-    Swal.fire({
-      title: "Work Hard!",
-      text: (score / questions.length) * 100,
-      icon: "success",
-    });
-  }
-   if ((score / questions.length) * 100 <=30) {
-    Swal.fire({
-      title: "Try next time!",
-      text: (score / questions.length) * 100,
-      icon: "error",
-    });
-  }
+  if (index < questions.length) {
+    loadQuestion();
   } else {
-    quesElement.innerText = questions[index].question;
-    opt1.innerText = questions[index].option1;
-    opt2.innerText = questions[index].option2;
-    opt3.innerText = questions[index].option3;
-    index++;
+    showResult();
   }
 }
 
-function tigger() {
-  nextBtn.disabled = false;
+// Show result popup and then save in Firebase
+function showResult() {
+  var percent = (score / questions.length) * 100;
+  var msg = "";
+
+  if (percent >= 70) msg = "Excellent!";
+  else if (percent >= 50) msg = "Good job!";
+  else msg = "Try again!";
+
+  Swal.fire({
+    title: msg,
+    text: "Your score: " + percent.toFixed(0) + "%",
+    icon: percent >= 50 ? "success" : "error",
+    confirmButtonText: "OK",
+    confirmButtonColor: "#f7c948",
+    background: "#fffbe6",
+    color: "#6c4b00",
+  }).then(() => {
+    // After showing score, ask name to save result
+    saveResult(percent);
+  });
+}
+
+// Save result using SweetAlert input
+function saveResult(scorePercent) {
+  Swal.fire({
+    title: "Save Your Result",
+    text: "Enter your name below:",
+    input: "text",
+    inputPlaceholder: "Your name",
+    confirmButtonText: "Save",
+    confirmButtonColor: "#f7c948",
+    showCancelButton: true,
+    cancelButtonText: "Cancel",
+    background: "#fffbe6",
+    color: "#6c4b00",
+  }).then((result) => {
+    if (result.isConfirmed && result.value) {
+      var name = result.value.trim();
+
+      if (name) {
+        var record = db.ref("quizResults").push();
+        record.set({
+          name: name,
+          score: scorePercent,
+          date: new Date().toLocaleString(),
+        });
+
+        Swal.fire({
+          title: "Saved!",
+          text: "Your score (" + scorePercent.toFixed(0) + "%) has been saved successfully.",
+          icon: "success",
+          confirmButtonColor: "#f7c948",
+          background: "#fffbe6",
+          color: "#6c4b00",
+        });
+      }
+    } else {
+      Swal.fire({
+        title: "Not Saved",
+        text: "Your result was not saved.",
+        icon: "info",
+        confirmButtonColor: "#f7c948",
+        background: "#fffbe6",
+        color: "#6c4b00",
+      });
+    }
+  });
 }
